@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "./api.js";
 import { statuses, transitions } from "./statuses.js";
+import ItemCard from "./ItemCard.jsx";
 
 export default function AdminPage() {
   const [items, setItems] = useState([])
@@ -46,6 +47,14 @@ export default function AdminPage() {
       setMessage(`Статус заявки № ${id} сохранён`)
     } catch (err) {
       setError(err.message)
+      if (err.status === 409) {
+        try {
+          const freshItems = await api('/admin/items')
+          setItems(freshItems)
+        } catch (loadError) {
+          setError(loadError.message)
+        }
+      }
     } finally {
       setSavingId(null)
     }
@@ -105,7 +114,7 @@ export default function AdminPage() {
 
       <div className="grid cols-2">
         {visible.map(item => (
-          <article className="card stack" key={item.id}>
+          <ItemCard key={item.id} item={item}>
             <h2>Заявка № {item.id}</h2>
             <h3>{item.title}</h3>
             <p>{item.description}</p>
@@ -114,19 +123,26 @@ export default function AdminPage() {
             <p>Дата путешествия: {item.visit_date}</p>
             <label className="field">
               <span>Статус (сохраняется сразу)</span>
-              <select
-                value={item.status}
-                disabled={savingId !== null || !transitions[item.status]?.length}
-                onChange={event => saveStatus(item.id, event.target.value)}
-              >
-                {statuses.filter(option => option.value === item.status || transitions[item.status]?.includes(option.value)).map(option => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+              <div className="status-options" role="group" aria-label={'Статус заявки № ' + item.id}>
+                {statuses.map(option => {
+                  const current = option.value === item.status
+                  const allowed = transitions[item.status]?.includes(option.value)
+                  return (
+                    <button
+                      type="button"
+                      className="status-option"
+                      key={option.value}
+                      aria-pressed={current}
+                      disabled={savingId !== null || current || !allowed}
+                      onClick={() => saveStatus(item.id, option.value)}
+                    >
+                      {option.label}
+                    </button>
+                  )
+                })}
+              </div>
             </label>
-          </article>
+          </ItemCard>
         ))}
       </div>
 

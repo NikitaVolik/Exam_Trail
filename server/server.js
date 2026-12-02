@@ -306,7 +306,7 @@ app.patch("/api/admin/items/:id/status", auth, admin, async (req, res) => {
   const previous = rows[0].status
 
   if (nextStatus === previous) {
-    return res.status(404).json({ message: "Заявка не найдена" })
+    return res.status(404).json({ message: "Статус уже сохранён" })
   }
 
   if (!transitions[previous]?.includes(nextStatus)) {
