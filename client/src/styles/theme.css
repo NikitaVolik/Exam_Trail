@@ -66,6 +66,14 @@ main.container.page { flex: 1; }
 }
 .status-option:disabled { cursor: default; color: #64748B; background: #F1F5F9; }
 .status-option:not(:disabled):hover { background: #E2E8F0; }
+.sort-direction {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 8px; border: 0;
+  background: transparent; color: var(--color-primary); cursor: pointer;
+  font: inherit;
+}
+.ladder { fill: none; stroke: currentColor; stroke-width: 2; }
+.ladder.ascending { transform: rotate(180deg); }
 .slider-image {
   display: block;
   width: 100%;
